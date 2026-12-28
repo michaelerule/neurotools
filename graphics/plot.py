@@ -2393,7 +2393,7 @@ def border_width(lw=0.4,ax=None):
     [i.set_linewidth(lw) for i in ax.spines.values()]
 
 
-def broken_step(x,y,eps=1e-5,*args,**kwargs):
+def broken_step(x,y=None,eps=1e-5,*args,**kwargs):
     '''
     Draws a step plot but does not connect
     adjacent levels with vertical lines
@@ -2410,11 +2410,13 @@ def broken_step(x,y,eps=1e-5,*args,**kwargs):
     **kwargs: keyword arguments forwarded to plot()
     '''
     x = np.float32(x).ravel()
+    if y is None:
+        x,y = np.arange(len(x)),x
     y = np.float32(y).ravel()
     skip = np.where(np.abs(np.diff(y))>eps)[0]+1
     k = len(skip)
-    n = np.ones(k)*np.NaN
-    # Insert np.NaN to break apart segments
+    n = np.ones(k)*np.nan
+    # Insert np.nan to break apart segments
     x = np.insert(x,skip,n)
     y = np.insert(y,skip,n)
     # Update location of breaks to match new locations after insertion
@@ -2431,7 +2433,7 @@ def broken_step(x,y,eps=1e-5,*args,**kwargs):
     # After every break, insert a point interpolating 1/2 sample prior
     x = np.insert(x,skip+1,xmid)
     y = np.insert(y,skip+1,ypos)
-    plt.plot(x,y,*args,**kwargs)
+    return plt.plot(x,y,*args,**kwargs)
 
 
 def label(x="",y="",t=""):
@@ -2655,7 +2657,7 @@ def splitz(z,thr=1e-9):
     '''
     Split a 1D complex signal into real and imaginary 
     parts, setting components that are zero in either to 
-    np.NaN. This lets us plot components separately without
+    np.nan. This lets us plot components separately without
     overlap (see ``plotz()``).
     
     Parameters
@@ -2665,8 +2667,8 @@ def splitz(z,thr=1e-9):
     '''
     z   = np.complex64(z)
     r,i = np.float32(np.real(z)),np.float32(np.imag(z))
-    r[abs(r)<thr]=np.NaN
-    i[abs(i)<thr]=np.NaN
+    r[abs(r)<thr]=np.nan
+    i[abs(i)<thr]=np.nan
     return r,i
 
 def plotz(x,z,thr=1e-9,**k):
@@ -3361,7 +3363,7 @@ def boxplot_significance(
             else:
                 return scipy.stats.mannwhitneyu(*args).pvalue
         except ValueError:
-            return np.NaN
+            return np.nan
     
     if b1 is None:
         # One dataset: test if different from zero
@@ -3417,8 +3419,8 @@ def simplestem(x,y,**kwargs):
     '''
     x = np.array(x)
     y = np.array(y)
-    y = np.array([y*0,y,np.NaN*y]).T.ravel()
-    x = np.array([x,x,np.NaN*x]).T.ravel()
+    y = np.array([y*0,y,np.nan*y]).T.ravel()
+    x = np.array([x,x,np.nan*x]).T.ravel()
     plt.plot(x,y,**kwargs)
     
 
@@ -3595,7 +3597,7 @@ def pike(
             np.nanpercentile(yi,[plo,phi])
             for yi in groups]
         bounds = [
-            b if np.all(np.isfinite(b)) else (np.NaN,np.NaN)
+            b if np.all(np.isfinite(b)) else (np.nan,np.nan)
             for b in bounds]
         lo,hi = zip(*bounds)
     elif error_mode=='b':
@@ -3633,8 +3635,8 @@ def pike(
                     's':20
                 },**scatterstyle})
         if dolines:
-            px = np.array([xc,xc,np.NaN*xc]).T.ravel()
-            py = np.array([lo,hi,np.NaN*lo]).T.ravel()
+            px = np.array([xc,xc,np.nan*xc]).T.ravel()
+            py = np.array([lo,hi,np.nan*lo]).T.ravel()
             if sideways:
                 plt.plot(py,px,**{**{
                     'lw':1,
